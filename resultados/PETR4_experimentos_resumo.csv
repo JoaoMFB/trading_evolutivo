@@ -1,0 +1,5 @@
+configuracao,fitness_treino_media,fitness_treino_desvio,retorno_treino_media,retorno_teste_media,drawdown_teste_media,fitness_teste_media
+(a) Torneio 40 x 100,5.33,0.35,547.02,8.06,41.42,-0.13
+(b) Elitismo 40 x 100,5.69,0.1,582.88,7.34,42.2,-0.14
+(c) Torneio 10 x 400,5.68,0.2,581.8,7.42,43.72,-0.14
+(d) Torneio 40 x 100 sem estrat. especiais,3.91,1.2,406.61,5.79,37.92,-0.13
