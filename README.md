@@ -29,7 +29,7 @@ Cada indivíduo da população é uma estratégia, descrita por **3 genes**:
 | `MM_longa`  | quantos dias entram na média móvel longa                              | 20 a 200 (inteiro, sempre maior que a curta) |
 | `stop_loss` | quanto o preço pode cair abaixo do preço de compra antes de vendermos | 2% a 15%                                     |
 
-**Os conceitos de mercado, em uma frase cada:**
+**Os conceitos de mercado:**
 
 - **Média móvel de N dias:** em cada dia, a média dos preços de fechamento dos últimos N dias. Ela "alisa" o sobe e desce diário e mostra a tendência. A média curta reage rápido; a longa, devagar.
 - **Cruzamento:** quando a média curta passa para **cima** da longa, os preços recentes estão subindo mais que a tendência de longo prazo, o que é sinal de alta. Quando passa para **baixo**, é sinal de queda.
@@ -45,7 +45,6 @@ Ficamos sempre **100% comprados** (todo o dinheiro na ação) ou **100% em caixa
 - Cada compra ou venda paga **0,1% de custo** (corretagem e taxas).
 - Decidimos com o preço de fechamento do dia e negociamos nesse mesmo preço (simplificação).
 
-> **Por que só médias móveis?** Uma versão anterior também usava o **RSI** (Índice de Força Relativa, um indicador de "sobrecompra/sobrevenda"), com 5 genes. Simplificamos para 3 genes para deixar a regra mais clara e o código mais fácil de explicar. Os resultados da versão anterior também mostravam overfitting.
 
 ## 4. Função de fitness
 
@@ -63,7 +62,7 @@ A avaliação é um **backtest**: a função `backtest()` simula, dia a dia, o q
 
 ## 5. Etapas do AG
 
-Seguimos as 6 etapas do resumo do professor ("Algoritmo Evolutivo: Etapas"), com **uma função para cada etapa** no [main.py](main.py):
+Seguimos as 6 etapas, com **uma função para cada etapa** no [main.py](main.py):
 
 
 | Etapa                 | Função                              | O que faz                                                                                                                                                                                                                                               |
