@@ -238,10 +238,6 @@ def backtest(genes, mercado, ini, fim):
 def calcula_fitness(resultado):
 
     """Nota da estratégia: retorno - LAMBDA_DD x drawdown.
-
-    Exemplo: ganhou 100% (1,0) mas chegou a cair 40% (0,4) no caminho
-    -> fitness = 1,0 - 0,5 x 0,4 = 0,8.
-    Assim o AG prefere quem ganha bem SEM passar por quedas muito grandes.
     """
     return resultado["retorno"] - LAMBDA_DD * resultado["drawdown"]
 
@@ -286,7 +282,7 @@ def inicia_populacao(tam_pop, rng):
 
 # etapa 2: avaliar
 def avalia(populacao, mercado):
-    """Dá uma nota (fitness) para cada indivíduo, simulando a estratégia dele no período de TREINO. O período de teste nunca é usado aqui."""
+    """Dá uma nota (fitness) para cada indivíduo, simulando a estratégia dele no período de TREINO."""
     fit = np.zeros(len(populacao))
     for i in range(len(populacao)):
         resultado = backtest(populacao[i], mercado, mercado["ini_treino"], mercado["fim_treino"])
@@ -357,10 +353,6 @@ def rearranjo(populacao, filhos, i_melhor):
 
 # ---- ESTRATÉGIAS ESPECIAIS ---------------------------------------------------
 def mutacao_variavel(taxa, geracoes_sem_melhora, melhorou):
-    """Se a evolução "empacou" (o melhor não melhora há GERACOES_ESTAGNADO
-    gerações), dobra a taxa de mutação para dar saltos maiores e procurar
-    soluções mais longe. Quando o melhor melhora, volta para a taxa base.
-    Devolve a nova taxa e o novo contador de gerações sem melhora."""
     if melhorou:
         return TAXA_MUT_BASE, 0
     geracoes_sem_melhora = geracoes_sem_melhora + 1
