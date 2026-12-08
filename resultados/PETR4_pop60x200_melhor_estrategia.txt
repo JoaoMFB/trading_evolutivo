@@ -1,0 +1,13 @@
+MELHOR ESTRATÉGIA ENCONTRADA (PETR4.SA) - população 60, 200 gerações, semente 42
+Genes: [MM 21/24, stop 5.9%]  |  fitness no treino: 5.827
+
+COMPRO quando a média móvel de 21 dias cruza PARA CIMA a média de 24 dias.
+VENDO  quando a média de 21 dias cruza PARA BAIXO a de 24 dias,
+       OU quando o preço cai 5.9% abaixo do preço que paguei (stop loss).
+
+Período Datas                     Estratégia       Retorno  Drawdown  Operações  Fitness
+----------------------------------------------------------------------------------------
+TREINO  02/01/2018 a 28/12/2023   Estratégia AG     596.7%     28.1%         43    5.827
+TREINO  02/01/2018 a 28/12/2023   Buy & hold        518.3%     63.4%          1    4.866
+TESTE   02/01/2024 a 08/12/2026   Estratégia AG      10.9%     42.2%         24   -0.102
+TESTE   02/01/2024 a 08/12/2026   Buy & hold         59.2%     32.1%          1    0.432

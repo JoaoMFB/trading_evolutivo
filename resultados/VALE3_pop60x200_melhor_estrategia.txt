@@ -1,0 +1,13 @@
+MELHOR ESTRATÉGIA ENCONTRADA (VALE3.SA) - população 60, 200 gerações, semente 42
+Genes: [MM 33/43, stop 6.8%]  |  fitness no treino: 3.431
+
+COMPRO quando a média móvel de 33 dias cruza PARA CIMA a média de 43 dias.
+VENDO  quando a média de 33 dias cruza PARA BAIXO a de 43 dias,
+       OU quando o preço cai 6.8% abaixo do preço que paguei (stop loss).
+
+Período Datas                     Estratégia       Retorno  Drawdown  Operações  Fitness
+----------------------------------------------------------------------------------------
+TREINO  02/01/2018 a 28/12/2023   Estratégia AG     356.1%     26.0%         18    3.431
+TREINO  02/01/2018 a 28/12/2023   Buy & hold        187.8%     43.7%          1    1.660
+TESTE   02/01/2024 a 08/12/2026   Estratégia AG     -31.1%     33.1%          8   -0.477
+TESTE   02/01/2024 a 08/12/2026   Buy & hold         -3.9%     37.0%          1   -0.224

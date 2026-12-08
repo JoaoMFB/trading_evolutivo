@@ -34,8 +34,9 @@ FLUXO DO PROGRAMA (função main, no fim do arquivo)
   5. Imprime a regra em português e uma tabela treino x teste, e salva 3
      gráficos na pasta resultados/.
 
-COMO RODAR:  python main.py
-Para mudar a ação, o tamanho da população etc., edite as constantes abaixo.
+COMO RODAR:  python main.py              (ação padrão: PETR4)
+             python main.py VALE3.SA     (outra ação)
+Para mudar o tamanho da população etc., edite as constantes abaixo.
 ===============================================================================
 """
 
@@ -50,90 +51,71 @@ import matplotlib
 matplotlib.use("Agg")  # salva os gráficos direto em arquivo PNG, sem abrir janela
 import matplotlib.pyplot as plt
 
-# Faz os acentos aparecerem certos no terminal do Windows
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-# =============================================================================
 # CONFIGURAÇÕES
-# =============================================================================
 
-# --- Ação e períodos ---------------------------------------------------------
-
-# Código da ação no Yahoo Finance. ".SA" indica que é da bolsa brasileira (B3).
+#ação
 TICKER = "PETR4.SA"
 
-# Baixamos 1 ano ANTES do treino só para "aquecer" as médias: uma média de 200
 # dias só existe depois de 200 dias de dados. Assim, em 2018 todas já existem.
 INICIO_DADOS = "2017-01-01"
 
-# O AG só enxerga o TREINO. O TESTE fica escondido até o final, para vermos se
-# a regra funciona em dados novos (como funcionaria "no futuro").
+# O AG só enxerga o TREINO.
 INICIO_TREINO = "2018-01-01"
 FIM_TREINO = "2023-12-31"
+
 INICIO_TESTE = "2024-01-01"    # o teste vai até o último dia disponível (hoje)
 
-# --- Parâmetros do AG ---------------------------------------------------------
 
-TAM_POP = 40           # quantas estratégias (indivíduos) existem em cada geração
+TAM_POP = 40           # individuos por geração
 N_GERACOES = 100       # quantas gerações a evolução roda
-SELECAO = "torneio"    # como escolher os pais: "torneio" (padrão) ou "elitismo"
+SELECAO = "torneio"    # como escolher os pais: "torneio" ou "elitismo"
 
-# Taxa de mutação: QUANTO cada gene muda, como % do TAMANHO DO EIXO do gene.
-# Ex.: o eixo da MM longa vai de 20 a 200 (tamanho 180). Com 2%, ela muda
-# no máximo 0,02 x 180 = 3,6 dias para cima ou para baixo.
+# Taxa de mutação, quanto cada gene muda em relação à sua variação total possível
 TAXA_MUT_BASE = 0.02
 
-# Mutação variável: se o melhor não melhora por GERACOES_ESTAGNADO gerações
-# seguidas, a taxa DOBRA (2% -> 4% -> 8% ...), até no máximo TAXA_MUT_MAX.
+# Mutação variável: máx de gerações sem melhoria do melhor e taxa maxima de mutação
 GERACOES_ESTAGNADO = 10
 TAXA_MUT_MAX = 0.32
 
-# Semente do sorteio. O computador não sorteia números "de verdade": ele usa
-# uma fórmula que parte de um número inicial (a semente). Com a mesma semente,
-# os sorteios são sempre os mesmos e o resultado pode ser repetido exatamente.
+# semente p/sorteio dos numeros aleatorios
 SEMENTE = 42
 
-# --- Mercado e fitness ---------------------------------------------------------
+# --- Mercado e fitness ------
 
-# Custo de cada compra ou venda (corretagem e taxas da bolsa): 0,1% do valor.
+# custo simulado p/cada operação: 1%
 CUSTO_OPERACAO = 0.001
 
-# Fitness = retorno - LAMBDA_DD x drawdown.  O drawdown é a maior queda do
-# dinheiro desde um pico (mede o RISCO). LAMBDA_DD diz quanto o risco pesa:
-# 0 ignoraria o risco; 0,5 desconta metade do drawdown do retorno.
+# fitness = retorno - LAMBDA_DD x drawdown (maior queda)
 LAMBDA_DD = 0.5
 
-PASTA_DADOS = "dados"            # onde os preços baixados ficam guardados
-PASTA_RESULTADOS = "resultados"  # onde os gráficos e a regra final são salvos
+#nome das pastas
+PASTA_DADOS = "dados"            
+PASTA_RESULTADOS = "resultados"  
 
 
-# =============================================================================
-# O CROMOSSOMO (os genes de cada indivíduo)
-# =============================================================================
-# Cada indivíduo é um vetor com 3 números:
-#
-#   gene 0  MM_curta   janela da média móvel curta (dias)    5 a 50    inteiro
-#   gene 1  MM_longa   janela da média móvel longa (dias)   20 a 200   inteiro, maior que a curta
-#   gene 2  stop_loss  vende se cair isso desde a compra   0,02 a 0,15  (2% a 15%)
-#
-# A população inteira é uma tabela (matriz) com TAM_POP linhas e 3 colunas.
+# CROMOSSOMO (os genes de cada indivíduo)
+# cada indivíduo é um vetor com 3 números:
+
+# gene 0  MM_curta   janela da média móvel curta (dias)    5 a 50    inteiro
+# gene 1  MM_longa   janela da média móvel longa (dias)   20 a 200   inteiro, maior que a curta
+# gene 2  stop_loss  vende se cair isso desde a compra   0,02 a 0,15  (2% a 15%)
 
 NOMES_GENES = ["MM_curta", "MM_longa", "stop_loss"]
-MM_CURTA, MM_LONGA, STOP_LOSS = 0, 1, 2      # posição de cada gene no vetor
+MM_CURTA, MM_LONGA, STOP_LOSS = 0, 1, 2 #apelido p cada posicao
 N_GENES = 3
 
 # Menor e maior valor permitido de cada gene (na ordem: curta, longa, stop)
 GENE_MIN = np.array([5.0, 20.0, 0.02])
 GENE_MAX = np.array([50.0, 200.0, 0.15])
-GENE_INTEIRO = np.array([True, True, False])  # as janelas são número de dias
-TAMANHO_EIXO = GENE_MAX - GENE_MIN            # [45, 180, 0.13], usado na mutação
+GENE_INTEIRO = np.array([True, True, False])  
+TAMANHO_EIXO = GENE_MAX - GENE_MIN # usado na mutação
 
 
-# =============================================================================
 # DADOS
-# =============================================================================
 
 def carrega_dados(ticker):
     """Devolve os preços de fechamento diários da ação (uma pandas Series).
@@ -162,9 +144,9 @@ def prepara_mercado(serie):
     """Junta num dicionário tudo que a simulação precisa sobre a ação."""
     datas = serie.index
     return {
-        "serie": serie,                   # preços com as datas (para os gráficos)
-        "precos": serie.tolist(),         # só os preços, numa lista (mais rápido no laço)
-        "medias": {},                     # médias móveis já calculadas (ver media_movel)
+        "serie": serie, # precos com as datas
+        "precos": serie.tolist(),# só os preços em lista
+        "medias": {}, # médias móveis já calculadas 
         # Posição (índice) do primeiro e do último+1 dia de cada período.
         # searchsorted procura em que posição da lista de datas cada data cai.
         "ini_treino": datas.searchsorted(pd.Timestamp(INICIO_TREINO)),
@@ -186,16 +168,13 @@ def media_movel(mercado, janela):
     return mercado["medias"][janela]
 
 
-# =============================================================================
 # SIMULAÇÃO DA ESTRATÉGIA (BACKTEST) E FITNESS
-# =============================================================================
 
 def backtest(genes, mercado, ini, fim):
     """Simula, dia a dia, o que a estratégia teria feito entre os dias ini e fim.
 
-    Começamos com R$ 1,00 em caixa. A cada dia ficamos 100% comprados (todo o
-    dinheiro na ação) ou 100% em caixa. Decidimos com o preço de fechamento do
-    dia e negociamos nesse mesmo preço (uma simplificação).
+    começa com 1 real em caixa e simula com o preço de fechamento para cada estrategia.
+    ou fica 100% comprado ou 100% em caixa p/ simplificar 
     """
     curta = int(genes[MM_CURTA])
     longa = int(genes[MM_LONGA])
@@ -204,53 +183,52 @@ def backtest(genes, mercado, ini, fim):
     mm_curta = media_movel(mercado, curta)
     mm_longa = media_movel(mercado, longa)
 
-    capital = 1.0          # quanto dinheiro temos (começa em 1,00)
-    pico = 1.0             # o maior valor que o capital já atingiu
-    drawdown_max = 0.0     # a maior queda desde um pico (ex.: 0,25 = caiu 25%)
-    comprado = False       # estamos com a ação agora?
-    preco_compra = 0.0     # preço da última compra (para o stop loss)
-    curva = []             # capital em cada dia (para o gráfico)
-    dias_compra = []       # em que dias compramos (para o gráfico)
+    capital = 1.0          
+    pico = 1.0             
+    drawdown_max = 0.0 # maior queda desde um pico
+    comprado = False      
+    preco_compra = 0.0 # preço da última compra (para o stop loss)
+    curva = [] # capital em cada dia
+    dias_compra = [] # em que dias compramos 
     dias_venda = []
 
     for t in range(ini, fim):
-        # 1) Se estamos com a ação, o dinheiro sobe ou cai junto com o preço.
-        #    Ex.: preço foi de 10,00 para 10,50 (+5%) -> capital x 1,05.
+        #a. se estamos com a ação, o dinheiro sobe ou cai junto com o preço.
+        #ex: preço foi de 10 para 10,50 (+5%) -> capital x 1,05.
         if comprado:
             capital = capital * precos[t] / precos[t - 1]
 
-        # 2) A média curta cruzou a longa hoje? Comparamos hoje com ontem.
+        #b. A média curta cruzou a longa hoje? Comparamos hoje com ontem.
         curta_acima_hoje = mm_curta[t] > mm_longa[t]
         curta_acima_ontem = mm_curta[t - 1] > mm_longa[t - 1]
         cruzou_para_cima = curta_acima_hoje and not curta_acima_ontem
         cruzou_para_baixo = curta_acima_ontem and not curta_acima_hoje
 
-        # 3) Aplica a regra
+        #c. aplica a regra
         if not comprado and cruzou_para_cima:
-            # COMPRA: o preço recente passou a subir mais que a tendência longa
+            #COMPRA: o preço recente passou a subir mais que a tendência longa
             comprado = True
             preco_compra = precos[t]
-            capital = capital * (1 - CUSTO_OPERACAO)     # paga 0,1% de custo
+            capital = capital * (1 - CUSTO_OPERACAO)# paga 0,1% de custo
             dias_compra.append(t)
         elif comprado:
-            # Stop loss: o preço caiu 'stop' (ex.: 8%) abaixo do que pagamos?
+            #stop loss: o preço caiu 'stop' abaixo do que pagamos?
             bateu_stop = precos[t] <= preco_compra * (1 - stop)
             if cruzou_para_baixo or bateu_stop:
-                # VENDE. Obs.: depois de um stop, só voltamos a comprar no
-                # PRÓXIMO cruzamento para cima.
+                # VENDA
                 comprado = False
                 capital = capital * (1 - CUSTO_OPERACAO)
                 dias_venda.append(t)
 
-        # 4) Guarda o capital do dia e atualiza o drawdown
+        #4.  Guarda o capital do dia e atualiza o drawdown
         curva.append(capital)
         pico = max(pico, capital)
         drawdown_max = max(drawdown_max, 1 - capital / pico)
 
     return {
-        "retorno": capital - 1.0,          # ex.: 0,35 = ganhou 35%
+        "retorno": capital - 1.0,
         "drawdown": drawdown_max,
-        "n_operacoes": len(dias_compra),   # quantas vezes compramos
+        "n_operacoes": len(dias_compra),  
         "curva": curva,
         "dias_compra": dias_compra,
         "dias_venda": dias_venda,
@@ -258,6 +236,7 @@ def backtest(genes, mercado, ini, fim):
 
 
 def calcula_fitness(resultado):
+
     """Nota da estratégia: retorno - LAMBDA_DD x drawdown.
 
     Exemplo: ganhou 100% (1,0) mas chegou a cair 40% (0,4) no caminho
@@ -280,9 +259,7 @@ def buy_and_hold(mercado, ini, fim):
     }
 
 
-# =============================================================================
 # ETAPAS DO ALGORITMO GENÉTICO
-# =============================================================================
 
 def corrige_genes(individuo):
     """Garante que o indivíduo é válido (usada após sorteio, crossover e mutação):
@@ -297,7 +274,7 @@ def corrige_genes(individuo):
     return individuo
 
 
-# ---- 1) INICIA A POPULAÇÃO ---------------------------------------------------
+# etapa 1: iniciar populacao
 def inicia_populacao(tam_pop, rng):
     """Sorteia cada gene de cada indivíduo de forma UNIFORME (qualquer valor do
     intervalo tem a mesma chance). Devolve uma matriz tam_pop x 3."""
@@ -307,10 +284,9 @@ def inicia_populacao(tam_pop, rng):
     return populacao
 
 
-# ---- 2) AVALIAÇÃO ------------------------------------------------------------
+# etapa 2: avaliar
 def avalia(populacao, mercado):
-    """Dá uma nota (fitness) para cada indivíduo, simulando a estratégia dele
-    no período de TREINO. O período de teste nunca é usado aqui."""
+    """Dá uma nota (fitness) para cada indivíduo, simulando a estratégia dele no período de TREINO. O período de teste nunca é usado aqui."""
     fit = np.zeros(len(populacao))
     for i in range(len(populacao)):
         resultado = backtest(populacao[i], mercado, mercado["ini_treino"], mercado["fim_treino"])
@@ -318,8 +294,8 @@ def avalia(populacao, mercado):
     return fit
 
 
-# ---- 3) SELEÇÃO --------------------------------------------------------------
-# Regras do professor: (a) nunca perder o melhor de todos; (b) quem tem nota
+#3. seleção
+# Regras: (a) nunca perder o melhor de todos; (b) quem tem nota
 # maior tem mais chance de ser pai. As duas funções devolvem uma lista de
 # casais (pai, mãe), um para cada filho. São TAM_POP - 1 filhos, porque a
 # vaga que sobra fica com o melhor indivíduo.
@@ -331,7 +307,7 @@ def torneio(fit, i_melhor, rng):
     tam_pop = len(fit)
     casais = []
     for i in range(tam_pop):
-        if i == i_melhor:      # a vaga do melhor não recebe filho
+        if i == i_melhor: # a vaga do melhor não recebe filho
             continue
         a, b = rng.integers(0, tam_pop, size=2)    # sorteia 2 competidores
         pai = a if fit[a] > fit[b] else b
@@ -342,12 +318,11 @@ def torneio(fit, i_melhor, rng):
 
 
 def elitismo(fit, i_melhor):
-    """Elitismo: o melhor indivíduo é o pai de TODOS os filhos.
-    Converge rápido, mas a população fica toda parecida com o melhor."""
+    """Elitismo: o melhor indivíduo é o pai de TODOS os filhos."""
     return [(i_melhor, i) for i in range(len(fit)) if i != i_melhor]
 
 
-# ---- 4) CROSSOVER ------------------------------------------------------------
+# 4. crossover
 def crossover(pai, mae):
     """Como os genes são números, o filho recebe a MÉDIA de cada gene dos pais.
     Ex.: pai com MM curta 10 e mãe com 20 -> filho com 15."""
@@ -355,7 +330,7 @@ def crossover(pai, mae):
     return corrige_genes(filho)
 
 
-# ---- 5) MUTAÇÃO --------------------------------------------------------------
+# 5. mutacao
 def mutacao(individuo, taxa, rng):
     """Todo filho muta os 3 genes. Cada gene muda um valor aleatório entre
     -taxa e +taxa vezes o TAMANHO DO EIXO do gene (e não do valor do gene).
@@ -364,15 +339,13 @@ def mutacao(individuo, taxa, rng):
     mutante = individuo.copy()
     for g in range(N_GENES):
         delta = rng.uniform(-taxa, taxa) * TAMANHO_EIXO[g]
-        # Nas janelas (dias inteiros), uma mudança menor que 1 dia sumiria no
-        # arredondamento. Então a mudança mínima é de 1 dia, para cima ou para baixo.
         if GENE_INTEIRO[g] and abs(delta) < 1:
             delta = 1.0 if delta >= 0 else -1.0
         mutante[g] = mutante[g] + delta
     return corrige_genes(mutante)
 
 
-# ---- 6) REARRANJO DA POPULAÇÃO -----------------------------------------------
+# 6. rearranjo da populacao
 def rearranjo(populacao, filhos, i_melhor):
     """Os filhos substituem TODOS os indivíduos antigos, menos o melhor.
     O melhor vai para a posição 0 e os TAM_POP - 1 filhos ocupam o resto."""
@@ -404,17 +377,14 @@ def predacao_randomica(populacao, rng):
     populacao[vitima] = inicia_populacao(1, rng)[0]
 
 
-# =============================================================================
-# O LAÇO DA EVOLUÇÃO
-# =============================================================================
+# OEVOLUÇÃO 
 
 def executa_ag(mercado, tam_pop=TAM_POP, n_geracoes=N_GERACOES, selecao=SELECAO,
                semente=SEMENTE, estrategias_especiais=True, mostra_progresso=True):
-    """Roda o AG completo. Devolve o melhor indivíduo, a nota dele e o
-    histórico (para o gráfico de evolução)."""
-    rng = np.random.default_rng(semente)     # gerador de números aleatórios
+    """Roda o AG completo. Devolve o melhor indivíduo, a nota dele e o histórico (para o gráfico de evolução)."""
+    rng = np.random.default_rng(semente)  # gerador de números aleatórios
 
-    # 1- Inicia a população
+    # inicia populacao
     populacao = inicia_populacao(tam_pop, rng)
 
     historico = {"melhor": [], "media": [], "taxa": [], "aumentos_taxa": []}
@@ -425,13 +395,13 @@ def executa_ag(mercado, tam_pop=TAM_POP, n_geracoes=N_GERACOES, selecao=SELECAO,
     for geracao in range(n_geracoes):
         # 2- Avaliação
         fit = avalia(populacao, mercado)
-        i_melhor = int(np.argmax(fit))       # posição do indivíduo com maior nota
+        i_melhor = int(np.argmax(fit)) # posição do indivíduo com maior nota
 
         historico["melhor"].append(fit[i_melhor])
         historico["media"].append(fit.mean())
         historico["taxa"].append(taxa)
 
-        # Mostra o andamento ~10 vezes ao longo da evolução
+        # Mostra o andamento 10 vezes ao longo da evolução
         intervalo = max(1, n_geracoes // 10)
         if mostra_progresso and (geracao % intervalo == 0 or geracao == n_geracoes - 1):
             print(f"  Geração {geracao:3d} | melhor nota {fit[i_melhor]:7.3f} | "
@@ -439,7 +409,7 @@ def executa_ag(mercado, tam_pop=TAM_POP, n_geracoes=N_GERACOES, selecao=SELECAO,
                   f"melhor: {formata_genes(populacao[i_melhor])}")
 
         if geracao == n_geracoes - 1:
-            break      # última geração: já temos o resultado, não precisa de filhos
+            break 
 
         # Mutação variável (estratégia especial)
         melhorou = fit[i_melhor] > melhor_nota_ate_agora
@@ -450,15 +420,13 @@ def executa_ag(mercado, tam_pop=TAM_POP, n_geracoes=N_GERACOES, selecao=SELECAO,
             if taxa > taxa_antes:
                 historico["aumentos_taxa"].append(geracao)
 
-        # 3- Seleção dos pais
+        #3. seleção dos pais
         if selecao == "torneio":
             casais = torneio(fit, i_melhor, rng)
         else:
             casais = elitismo(fit, i_melhor)
 
-        # 4- Crossover e 5- Mutação. Os filhos vão para um VETOR AUXILIAR
-        # (a matriz 'filhos'): não podemos apagar os pais enquanto ainda
-        # estamos escolhendo pais na população atual.
+        # 4. crossover e 5.mutacao
         filhos = np.zeros((tam_pop - 1, N_GENES))
         for k in range(len(casais)):
             pai, mae = casais[k]
@@ -475,9 +443,7 @@ def executa_ag(mercado, tam_pop=TAM_POP, n_geracoes=N_GERACOES, selecao=SELECAO,
     return populacao[i_melhor], fit[i_melhor], historico
 
 
-# =============================================================================
 # RESULTADOS: TEXTO E GRÁFICOS
-# =============================================================================
 
 def formata_genes(genes):
     """Texto curto com os genes, ex.: [MM 12/47, stop 8.0%]"""
@@ -585,12 +551,9 @@ def grafico_capital_teste(genes, mercado, arquivo):
     plt.close(fig)
 
 
-# =============================================================================
-# PROGRAMA PRINCIPAL
-# =============================================================================
 
 def main():
-    # 1. Dados
+    # Dados
     serie = carrega_dados(TICKER)
     mercado = prepara_mercado(serie)
     datas = serie.index
@@ -623,4 +586,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # Opcional: escolher outra ação na linha de comando, ex.: python main.py VALE3.SA
+    if len(sys.argv) > 1:
+        TICKER = sys.argv[1]
     main()

@@ -18,11 +18,13 @@ Cada configuração roda com 5 sementes diferentes. Como o AG depende de
 sorteios, uma única execução pode ter dado sorte ou azar; olhando a média de
 várias sementes a comparação fica mais confiável.
 
-COMO RODAR:  python experimentos.py      (leva 3 a 4 minutos)
+COMO RODAR:  python experimentos.py            (PETR4; leva 3 a 4 minutos)
+             python experimentos.py VALE3.SA   (outra ação)
 ===============================================================================
 """
 
 import os
+import sys
 import time
 
 import pandas as pd
@@ -130,4 +132,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # Opcional: escolher outra ação na linha de comando, ex.: python experimentos.py VALE3.SA
+    if len(sys.argv) > 1:
+        ag.TICKER = sys.argv[1]
     main()
