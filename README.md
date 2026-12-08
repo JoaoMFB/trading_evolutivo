@@ -11,7 +11,6 @@ Trabalho da disciplina **SSC0713 – Sistemas Evolutivos Aplicados à Robótica*
 
 Queremos uma regra automática de **quando comprar e quando vender** uma ação da bolsa brasileira, a **PETR4** (Petrobras). Usamos um **Algoritmo Genético (AG)** para procurar a melhor regra.
 
-O que diferencia este projeto de trabalhos anteriores da disciplina (por exemplo, o "Neuroevolutionary Investor", que evoluía uma rede neural):
 
 1. **A regra é fácil de entender.** O AG não evolui uma caixa-preta: ele ajusta só 3 números de uma regra clássica. No final, o programa imprime a regra em português, por exemplo: _"Compro quando a média de 18 dias cruza para cima a de 31 dias..."_.
 2. **O fitness penaliza o risco.** Não basta ganhar muito: estratégias que passam por quedas grandes perdem pontos.
